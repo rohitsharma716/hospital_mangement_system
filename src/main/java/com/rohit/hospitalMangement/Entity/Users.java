@@ -44,10 +44,19 @@ public class Users implements UserDetails {
     @Column(name = "provider_type")
     private ProviderType providerType;
 
+    @Builder.Default
+    @Column(nullable = false, columnDefinition = "boolean default true")
+    private boolean enabled = true;
+
     @Override
     public Collection<? extends GrantedAuthority> getAuthorities() {
-    if (role == null) return List.of();
-    String formattedRole = role.startsWith("ROLE_") ? role : "ROLE_" + role;
-    return List.of(new org.springframework.security.core.authority.SimpleGrantedAuthority(formattedRole));
-}
+        if (role == null) return List.of();
+        String formattedRole = role.startsWith("ROLE_") ? role : "ROLE_" + role;
+        return List.of(new org.springframework.security.core.authority.SimpleGrantedAuthority(formattedRole));
+    }
+
+    @Override
+    public boolean isEnabled() {
+        return this.enabled;
+    }
 }

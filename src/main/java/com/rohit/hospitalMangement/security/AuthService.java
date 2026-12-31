@@ -12,6 +12,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.BadCredentialsException;
+import org.springframework.security.authentication.DisabledException;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -120,6 +121,10 @@ public class AuthService {
 
         if (user != null) {
             log.info("[OAuth2] existing user found id={}, username={}", user.getId(), user.getUsername());
+            if (!user.isEnabled()) {
+                log.warn("[OAuth2] login blocked — account disabled for username={}", user.getUsername());
+                throw new DisabledException("User account is disabled: " + user.getUsername());
+            }
             // Keep username in sync if the email changed on the provider side
             if (email != null && !email.isBlank() && !email.equals(user.getUsername())) {
                 user.setUsername(email);

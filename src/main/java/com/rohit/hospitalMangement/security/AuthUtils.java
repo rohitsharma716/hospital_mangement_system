@@ -65,8 +65,9 @@ public class AuthUtils {
 }
      public boolean isTokenValid(String token, UserDetails userdetails){
           final String username =  extractUsername(token);
-          return (username.equals(userdetails.getUsername())) && !isTokenExpired(token);
-          
+          return (username.equals(userdetails.getUsername()))
+                  && !isTokenExpired(token)
+                  && userdetails.isEnabled();
      }
 
      private boolean isTokenExpired(String token){
